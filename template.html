@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Home Screen checklist</title>
+<style>body{font:16px system-ui;background:#f3f6f7;color:#17303c;margin:auto;max-width:1080px;padding:20px}header{position:sticky;top:0;background:#f3f6f7;padding:12px 0}input,select{padding:10px;border:1px solid #abc;border-radius:9px;font:inherit;max-width:100%}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:14px;align-items:start}section{background:white;border-radius:16px;padding:18px}label{display:block;padding:6px 0;cursor:pointer}label:has(:checked){color:#638280;text-decoration:line-through}small,b{color:#086b65}h3{margin:6px 0}input{accent-color:teal}</style>
+<h1>Home Screen checklist</h1>Check each destination after verifying it on the phone. Progress lasts for this tab only.
+<header><input id=q placeholder="Find an app or folder" type=search> <select id=page><option value="">All destinations</option></select> <b id=count></b><div id=warn></div></header><main></main>
+<script>const rows=__ROWS__, key='layout-'+JSON.stringify(rows);let done=new Set;try{done=new Set(JSON.parse(sessionStorage.getItem(key)||'[]'))}catch{}
+const [q,page,count,warn]=[...document.querySelectorAll("input,select,b,#warn")];
+for(let p of new Set(rows.map(r=>r[0])))page.add(new Option(p,p))
+function tally(){count.textContent=done.size+' / '+rows.length+' verified'}
+function render(){let grid=document.querySelector('main');grid.replaceChildren();let groups=new Map;
+for(let [p,f,n] of rows){if(page.value&&page.value!==p||!(n+' '+f).toLowerCase().includes(q.value.trim().toLowerCase()))continue;
+let id=JSON.stringify([p,f]);if(!groups.has(id)){let s=document.createElement('section');for(let [tag,value] of [['small',p],['h3',f]]){let el=document.createElement(tag);el.textContent=value;s.append(el)}groups.set(id,s);grid.append(s)}
+let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=done.has(n);i.onchange=()=>{i.checked?done.add(n):done.delete(n);tally();try{sessionStorage.setItem(key,JSON.stringify([...done]))}catch{warn.textContent='Progress available only in this tab'}};l.append(i,' '+n);groups.get(id).append(l)}tally()}
+q.oninput=page.onchange=render;render()</script>
